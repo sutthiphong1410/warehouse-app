@@ -8,6 +8,7 @@ import { getTotalQty } from "./helpers.js";
 import Product from "./pages/Product.jsx";
 import BackUp from "./pages/BackUp.jsx";
 
+
 const menus = [
   { name: "ภาพรวม", icon: "fa-solid fa-chart-pie" },
   { name: "สินค้า", icon: "fa-solid fa-boxes-stacked" },
@@ -128,7 +129,7 @@ function App() {
                 className="mx-auto mb-3 flex size-16 items-center justify-center rounded-full border-[3px] border-white/90 bg-[#1b2832] text-xl font-bold"
                 aria-hidden="true"
               >
-                <img src="/src/assets/icon.png" alt="" />
+                <img src="/icon.png" alt="" />
               </div>
               <p className="text-sm font-semibold">ระบบจัดการคลังสินค้า</p>
               <p className="mt-1 text-[10px] text-white/70">
