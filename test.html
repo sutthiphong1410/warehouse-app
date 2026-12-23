@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-outer: #8d8885;
+      --frame-bg: #dbe1e6;
+      --sidebar-top: #0f4c5c;
+      --sidebar-dark: #252b42;
+      --card-white: #ffffff;
+      --teal: #0f5265;
+      --orange: #f4be6a;
+      --navy: #252b42;
+      --text-main: #252b42;
+      --text-muted: #8c95a6;
+      --lavender: #ede6f5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #eceff2;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-main);
+    }
+
+    .dashboard {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--frame-bg);
+      border-radius: 28px;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 20px;
+      box-shadow: 0 24px 50px rgba(25, 35, 55, 0.14);
+    }
+
+    /* ================= SIDEBAR ================= */
+    .sidebar {
+      background: var(--sidebar-dark);
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .profile-section {
+      background: var(--sidebar-top);
+      padding: 28px 16px 24px;
+      text-align: center;
+      color: #fff;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      margin: 0 auto 12px;
+      background: #1b2832;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 20px;
+      color: #fff;
+    }
+
+    .profile-name {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .profile-email {
+      font-size: 10px;
+      opacity: 0.8;
+    }
+
+    .nav-menu {
+      padding: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 22px;
+      color: #d6dce6;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      margin-left: 14px;
+      border-radius: 999px 0 0 999px;
+      transition: background 0.2s;
+    }
+
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .nav-item.active {
+      background: var(--frame-bg);
+      color: var(--navy);
+      font-weight: 600;
+    }
+
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    /* Mini Calendar */
+    .calendar-widget {
+      background: #ede7f6;
+      margin: 12px;
+      border-radius: 16px;
+      padding: 14px 12px;
+      color: var(--navy);
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(37, 43, 66, 0.12);
+    }
+
+    .cal-month {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 4px 2px;
+      text-align: center;
+      font-size: 9px;
+    }
+
+    .cal-day-name {
+      font-weight: 600;
+      color: #555b70;
+      margin-bottom: 2px;
+    }
+
+    .cal-date {
+      width: 22px;
+      height: 22px;
+      line-height: 22px;
+      margin: 0 auto;
+      border-radius: 50%;
+      color: #3a4052;
+    }
+
+    .cal-date.outlined {
+      border: 1px solid #7c8296;
+    }
+
+    .cal-date.selected {
+      background: #3d3e57;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* ================= MAIN CONTENT ================= */
+    .main {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    /* Top KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .kpi-card {
+      border-radius: 14px;
+      padding: 16px 18px;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 112px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .kpi-card.teal { background: var(--teal); }
+    .kpi-card.orange { background: var(--orange); color: #2b2d38; }
+    .kpi-card.navy { background: var(--navy); }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      opacity: 0.9;
+      margin-bottom: 6px;
+    }
+
+    .kpi-value {
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .kpi-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--navy);
+      font-size: 13px;
+    }
+
+    .kpi-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 10px;
+      opacity: 0.85;
+      margin-top: 14px;
+    }
+
+    /* Middle Row */
+    .middle-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card-white);
+      border-radius: 16px;
+      padding: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .view-all {
+      font-size: 11px;
+      color: #4f7b8a;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Observations */
+    .obs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .obs-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border: 1px solid #eef1f5;
+      border-radius: 12px;
+      gap: 10px;
+    }
+
+    .obs-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .ring {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2.5px solid #252b42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .ring.r2 { border-color: #3f4b6e; }
+    .ring.r3 { border-color: #d95f76; }
+
+    .obs-name {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .obs-date {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stars {
+      font-size: 10px;
+      color: #f4be6a;
+      letter-spacing: 1px;
+    }
+
+    .badge-days {
+      background: #f3f5f8;
+      color: #5d667a;
+      font-size: 9px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    /* Outcome Statistics */
+    .stat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      margin-top: 8px;
+    }
+
+    .stat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .stat-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .stat-icon.shopping { background: #fdf0df; color: #e29d47; }
+    .stat-icon.electronics { background: #e8f5ea; color: #54a862; }
+    .stat-icon.travels { background: #eaf2fb; color: #365271; }
+
+    .stat-body {
+      flex: 1;
+    }
+
+    .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .stat-pct {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .progress-bar {
+      width: 100%;
+      height: 7px;
+      background: #edf0f5;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    /* Bottom Row */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 2.3fr 1fr;
+      gap: 16px;
+    }
+
+    /* Stocks Graph */
+    .graph-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 8px;
+    }
+
+    .tooltip-box {
+      position: absolute;
+      top: 0;
+      left: 62%;
+      transform: translateX(-50%);
+      background: var(--navy);
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.3;
+      box-shadow: 0 8px 16px rgba(37, 43, 66, 0.25);
+    }
+
+    .tooltip-box::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 6px 6px 0 6px;
+      border-style: solid;
+      border-color: var(--navy) transparent transparent transparent;
+    }
+
+    .months-axis {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #6b7280;
+      margin-top: 8px;
+      padding: 0 4px;
+    }
+
+    /* App List Card */
+    .apps-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .app-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .app-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .app-icon.google { background: #fff; color: #4285f4; font-size: 18px; }
+    .app-icon.f1 { background: #e93e79; }
+    .app-icon.f2 { background: #36d78a; }
+    .app-icon.f3 { background: #f8e71c; color: #1a1a1a; font-size: 10px; }
+
+    /* Responsive */
+    @media (max-width: 980px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .middle-grid,
+      .bottom-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="profile-section">
+          <div class="avatar">HS</div>
+          <div class="profile-name">Hasan Sajjad</div>
+          <div class="profile-email">hasansajjadux@gmail.com</div>
+        </div>
+
+        <nav class="nav-menu">
+          <a href="#" class="nav-item active">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h8v8H3zm10 0h8v8h-8zM3 13h8v8H3zm10 0h8v8h-8z"/></svg>
+            Dashboard
+          </a>
+          <a href="#" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+            Profiles
+          </a>
+          <a href="#" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            Subscription
+          </a>
+          <a href="#" class="nav-item">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M3 9h18"/></svg>
+            Customization
+          </a>
+        </nav>
+      </div>
+
+      <!-- Calendar -->
+      <div class="calendar-widget">
+        <div class="cal-header">
+          <span>Sun, Jan 19</span>
+          <span style="font-size:12px;">✎</span>
+        </div>
+        <div class="cal-month">
+          <span>August 2025 ▾</span>
+          <span><   ></span>
+        </div>
+        <div class="cal-grid">
+          <div class="cal-day-name">S</div><div class="cal-day-name">M</div><div class="cal-day-name">T</div>
+          <div class="cal-day-name">W</div><div class="cal-day-name">T</div><div class="cal-day-name">F</div>
+          <div class="cal-day-name">S</div>
+
+          <div></div><div></div><div class="cal-date">1</div><div class="cal-date">2</div>
+          <div class="cal-date">3</div><div class="cal-date">4</div><div class="cal-date outlined">5</div>
+
+          <div class="cal-date">6</div><div class="cal-date">7</div><div class="cal-date">8</div>
+          <div class="cal-date">9</div><div class="cal-date">10</div><div class="cal-date">11</div><div class="cal-date">12</div>
+
+          <div class="cal-date">13</div><div class="cal-date">14</div><div class="cal-date">15</div>
+          <div class="cal-date">16</div><div class="cal-date selected">17</div><div class="cal-date">18</div><div class="cal-date">19</div>
+
+          <div class="cal-date">20</div><div class="cal-date">21</div><div class="cal-date">22</div>
+          <div class="cal-date">23</div><div class="cal-date">24</div><div class="cal-date">25</div><div class="cal-date">26</div>
+
+          <div class="cal-date">27</div><div class="cal-date">28</div><div class="cal-date">29</div>
+          <div class="cal-date">30</div><div class="cal-date">31</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main">
+      <!-- Top KPIs -->
+      <section class="kpi-grid">
+        <div class="kpi-card teal">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Total Balance</div>
+              <div class="kpi-value">$2256</div>
+            </div>
+            <div class="kpi-icon">👥</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Updated Our Ago</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="kpi-card orange">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Total Sales</div>
+              <div class="kpi-value">158</div>
+            </div>
+            <div class="kpi-icon">💼</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Updated Our Ago</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="kpi-card teal">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Total Expenses</div>
+              <div class="kpi-value">$86</div>
+            </div>
+            <div class="kpi-icon">📋</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Updated Our Ago</span>
+            <span>→</span>
+          </div>
+        </div>
+
+        <div class="kpi-card navy">
+          <div class="kpi-top">
+            <div>
+              <div class="kpi-label">Total Visitors</div>
+              <div class="kpi-value">506</div>
+            </div>
+            <div class="kpi-icon">👥</div>
+          </div>
+          <div class="kpi-footer">
+            <span>Updated Our Ago</span>
+            <span>→</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Middle Row -->
+      <section class="middle-grid">
+        <!-- Observations -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Observations</h2>
+            <a href="#" class="view-all">View All</a>
+          </div>
+
+          <div class="obs-list">
+            <div class="obs-item">
+              <div class="obs-left">
+                <div class="ring">80%</div>
+                <div>
+                  <div class="obs-name">Taylor Swift</div>
+                  <div class="obs-date">24 April,2023 ,4:30pm</div>
+                </div>
+              </div>
+              <div class="stars">★★★★★</div>
+              <div class="badge-days">2 Days Left</div>
+            </div>
+
+            <div class="obs-item">
+              <div class="obs-left">
+                <div class="ring r2">80%</div>
+                <div>
+                  <div class="obs-name">Taylor Swift</div>
+                  <div class="obs-date">24 April,2023 ,4:30pm</div>
+                </div>
+              </div>
+              <div class="stars">★★★★★</div>
+              <div class="badge-days">5 Days Left</div>
+            </div>
+
+            <div class="obs-item">
+              <div class="obs-left">
+                <div class="ring r3">80%</div>
+                <div>
+                  <div class="obs-name">Taylor Swift</div>
+                  <div class="obs-date">24 April,2023 ,4:30pm</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:10px; font-weight:700; color:#252b42; margin-bottom:2px;">Outcome Statistics</div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                  <span class="stars">★★★★★</span>
+                  <span class="badge-days">8 Days Left</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outcome Statistics -->
+        <div class="card">
+          <div class="stat-list">
+            <div class="stat-item">
+              <div class="stat-icon shopping">🛒</div>
+              <div class="stat-body">
+                <div class="stat-row">
+                  <span class="stat-label">Shopping</span>
+                  <span class="stat-pct">55%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:55%; background:#f4be6a;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon electronics">🚚</div>
+              <div class="stat-body">
+                <div class="stat-row">
+                  <span class="stat-label">Electronics</span>
+                  <span class="stat-pct">25%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:25%; background:#e6be7d;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon travels">✈</div>
+              <div class="stat-body">
+                <div class="stat-row">
+                  <span class="stat-label">Travels</span>
+                  <span class="stat-pct">78%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:78%; background:#252b42;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon travels" style="color:#f4be6a;">✈</div>
+              <div class="stat-body">
+                <div class="stat-row">
+                  <span class="stat-label">Travels</span>
+                  <span class="stat-pct">71%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:71%; background:#f4be6a;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="stat-item">
+              <div class="stat-icon travels">✈</div>
+              <div class="stat-body">
+                <div class="stat-row">
+                  <span class="stat-label">Travels</span>
+                  <span class="stat-pct">80%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" style="width:80%; background:#252b42;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Row -->
+      <section class="bottom-grid">
+        <!-- Stocks Graph -->
+        <div class="card">
+          <div class="card-header">
+            <h2 class="card-title">Stocks Graph</h2>
+          </div>
+          <div class="graph-wrap">
+            <div class="tooltip-box">4.5<br/>Points</div>
+            <svg viewBox="0 0 600 175" width="100%" height="175" preserveAspectRatio="none">
+              <!-- Vertical grid lines -->
+              <g stroke="#f0f2f5" stroke-width="1">
+                <line x1="120" y1="0" x2="120" y2="165" />
+                <line x1="260" y1="0" x2="260" y2="165" />
+                <line x1="372" y1="0" x2="372" y2="165" stroke="#d5dae3" />
+                <line x1="480" y1="0" x2="480" y2="165" />
+              </g>
+              <!-- Gold Line -->
+              <path d="M 0 112 C 40 90, 75 130, 120 128 C 165 126, 200 72, 240 82 C 280 92, 315 110, 360 112 C 405 114, 440 82, 480 82 C 520 82, 550 115, 600 95"
+                    fill="none" stroke="#e9cb7e" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Dark Navy Line -->
+              <path d="M 0 135 C 40 100, 90 95, 130 112 C 170 130, 195 162, 250 156 C 305 150, 330 68, 372 68 C 414 68, 440 98, 485 118 C 530 138, 560 148, 600 142"
+                    fill="none" stroke="#111827" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Active Point -->
+              <circle cx="372" cy="68" r="4" fill="#111827" stroke="#fff" stroke-width="1.5"/>
+            </svg>
+            <div class="months-axis">
+              <span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span>
+              <span>May</span><span>Jun</span><span>Jul</span><span>Agu</span>
+              <span>Sep</span><span>Otc</span><span>Nov</span><span>Dec</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Integrations / Apps -->
+        <div class="card apps-card">
+          <div class="app-item">
+            <div class="app-icon google">G</div>
+            <span>Google</span>
+          </div>
+          <div class="app-item">
+            <div class="app-icon f1">F</div>
+            <span>Foursquare</span>
+          </div>
+          <div class="app-item">
+            <div class="app-icon f2">K</div>
+            <span>Foursquare</span>
+          </div>
+          <div class="app-item">
+            <div class="app-icon f3">TALK</div>
+            <span>Foursquare</span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+</body>
+</html>
